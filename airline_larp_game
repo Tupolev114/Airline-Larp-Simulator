@@ -1,0 +1,67 @@
+import random
+from datetime import datetime, time, date
+fuelprice = None
+
+
+
+class Aircraft:
+    def __init__(self, type, range, value, num_flying,wear, dest, origin,flights,quantity):
+            self.type = type
+            self.range = range
+            self.value = value
+            self.num_flying = num_flying
+            self.wear = wear
+            self.dest = dest
+            self.origin = origin
+            self.flights = flights
+            self.quantity = quantity
+    
+
+class Player:
+    def __init__(self,name, money, aircraft, alliance,fuel,routes):
+        self.name = name
+        self.money = money
+        self.aircraft = aircraft
+        self.alliance = alliance
+        self.fuel = fuel
+        self.routes = routes
+
+    def buy_aircraft(self, aircraft_value,type):
+        
+        if self.money >= aircraft_value :
+            self.money -= aircraft_value
+            self.aircraft[type] = (AIRCRAFT_MARKET[type])
+            self.aircraft[type].quantity += 1
+     
+    def buy_fuel(self, amount):
+         if self.money >= fuelprice * amount:
+              self.money -= fuelprice * amount
+    def create_route(self,airport1, airport2, depart_time, arrive_time,flightnumber,plane_type):
+         
+         route = (airport1,airport2)
+         times = (depart_time,arrive_time)
+         self.routes[flightnumber] = {"city-pair": route, "scheduled times":times,"aircraft":plane_type}
+
+
+    def fly_aircraft(self,route_numbers):
+         for route_number in route_numbers:
+             route_plane =  P.routes[route_number]["aircraft"]
+             P.aircraft[route_plane].num_flying = True
+
+
+             
+
+
+airline_name = "A"
+AIRCRAFT_MARKET = {"A320":Aircraft("A320",6112,101000000,0,0.00,None, None,[],0)}
+P = Player(airline_name, 500000000,{},None,4000000,{})
+AirbusA320 = AIRCRAFT_MARKET["A320"]
+
+P.buy_aircraft(AirbusA320.value,AirbusA320.type)
+P.create_route("KUL","PEK",time(hour = 14, minute = 30, second = 0),time(hour = 16, minute = 30, second = 0),1,"A320")
+for route in P.routes:
+    if P.routes[route]["scheduled times"][0] == datetime.now():
+         P.fly_aircraft(P.routes[route])
+        
+          
+
