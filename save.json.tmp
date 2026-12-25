@@ -1,0 +1,1 @@
+{"airline_name": "Eastern Airlines", "money": 293000000, "aircraft": [{"Registration": "N0000", "Type": "A320-200", "Value": 101000000, "flights": [{"Aircraft": "A320-200", "Departure airport": "JFK", "Arrival airport": "LAX", "Depart": "2026-12-07T21:00:00", "Arrive": "2026-12-04T02:08:39.621255", "Fuel Needed": 11923.008599972422, "Assignment": 
