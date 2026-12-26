@@ -61,24 +61,30 @@ try:
             # Replace all the year, date, and day values with the current ones rather than 1/1/1900, which it will default to
             today = date.today()
             tomorrow = date.today() + timedelta(days=1)
+            
+
             game_data["routes"][route]["Depart"] = game_data["routes"][route]["Depart"].replace(
                 year=today.year,
                 month=today.month,
                 day=today.day,)
+           
             game_data["routes"][route]["Arrive"] = game_data["routes"][route]["Arrive"].replace(
-                year=today.year,
-                month=today.month,
-                day=today.day,) if game_data["routes"][route]["Arrive"].day == game_data["routes"][route]["Depart"].day else game_data["routes"][route]["Arrive"].replace(
-                year=tomorrow.year,
-                month=tomorrow.month,
-                day=tomorrow.day,)
+                    year=today.year,
+                    month=today.month,
+                    day=today.day,)  
+            if game_data["routes"][route]["Arrive"] <= game_data["routes"][route]["Depart"]:
+           
+                game_data["routes"][route]["Arrive"]= game_data["routes"][route]["Arrive"].replace(
+                    year=tomorrow.year,
+                    month=tomorrow.month,
+                    day=tomorrow.day,)
             last_on = datetime.fromisoformat(game_data["last on"]).day
 
             if last_on != today.day:
                 print("set")
                 game_data["routes"][route]["flights_today"] = 0
             # Check if any departure time has passed
-            if datetime.now() >= game_data["routes"][route]["Depart"] and game_data["routes"][route]["Fuel Needed"] <= game_data["fuel"] and game_data["routes"][route]["flights_today"] < game_data["routes"][route]["Daily flights"] and datetime.fromisoformat(game_data["last on"]) <= game_data["routes"][route]["Depart"]:
+            if datetime.now() >= game_data["routes"][route]["Depart"] and game_data["routes"][route]["Fuel Needed"] <= game_data["fuel"] and game_data["routes"][route]["flights_today"] < game_data["routes"][route]["Daily flights"]:
                 print(
                     f"yes, route {route}, which departs at {game_data["routes"][route]["Depart"]}. It is now {datetime.now()}")
                 # If a route's departure time has passed, check if it has a valid assignment, if not , run the code right below
@@ -114,6 +120,9 @@ try:
                                 updated_money += game_data["routes"][route]["revenue"]
                                 game_data["fuel"] -= game_data["routes"][route]["Fuel Needed"]
                                 print(updated_money)
+         
+                
+                     
             # Arrival check
             if datetime.now() >= game_data["routes"][route]["Arrive"]:
                 print(
@@ -249,8 +258,11 @@ while Playing:
             if len(Larper.aircraft[i].flights) > 0:
                 print(
                     f"Flying {Larper.aircraft[i].flights[0]["Departure airport"]} to {Larper.aircraft[i].flights[0]["Arrival airport"]}")
+                if type(Larper.aircraft[i].flights[0]["Arrive"]) == str:
                 
-                print(f"Arriving in {str(datetime.fromisoformat(Larper.aircraft[i].flights[0]["Arrive"]) - datetime.now())}")
+                    print(f"Arriving in {str(datetime.fromisoformat(Larper.aircraft[i].flights[0]["Arrive"]) - datetime.now())}")
+                else:
+                    print(f"Arriving in {str(Larper.aircraft[i].flights[0]["Arrive"] - datetime.now())}")
             print("------------------")
         print("Fuel: " + str(Larper.fuel))
 
@@ -296,14 +308,14 @@ while Playing:
 
         Larper.create_route(aircraft_choice, origin_airport,
                             destination, ticket_cost, departure_time)
-        print("route created.")
+        
     elif action == "modify":
         attribute = input(
             "enter attribute to modify(cost/departure time/two way)")
         modified = input("Enter route number to modify: ")
         if attribute == "cost":
             new_cost = input(
-                "What is your new ticket fare? Just choose the original one if you don't want to change. ")
+                f"What is your new ticket fare? Just choose the original one {Larper.routes[modified]["revenue"]/(0.7 * AIRCRAFT_MARKET[Larper.routes[modified]["Aircraft"]].seats):.2f} if you don't want to change. ")
             Larper.routes[modified]["revenue"] = float(
                 new_cost) * 0.7 * AIRCRAFT_MARKET[Larper.routes[modified]["Aircraft"]].seats
         elif attribute == "departure time":

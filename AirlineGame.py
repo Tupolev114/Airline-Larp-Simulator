@@ -109,25 +109,30 @@ class Player:
         a = math.sin(dlat / 2)**2 + math.cos(math.radians(AIRPORTS[airport1]["latitude"])) * math.cos(math.radians(AIRPORTS[airport2]["latitude"])) * math.sin(dlon / 2)**2
         c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
         distance = R * c
+        if distance <= AIRCRAFT_MARKET[aircraft_type].range * 0.85:
         
-        arrival_time = departure_time + timedelta(hours = ((distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed + 0.5) ),minutes = ((distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed)) )
+            arrival_time = departure_time + timedelta(hours = ((distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed + 0.5) ),minutes = ((distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed)) )
+            
         
-       
-        hours = arrival_time.hour
-        minute = arrival_time.minute
-        formatted = '{:02d}'.format(minute)
-        print(f"you will arrive at: {hours}:{formatted}")
-        fuel_needed = distance *(AIRCRAFT_MARKET[aircraft_type].fuelPerKM)
-        route_number = len(self.routes) + 1
-        revenue = float(ticket_price) * 0.7 * AIRCRAFT_MARKET[aircraft_type].seats
-        print("Revenue of: " + str(revenue))
-        self.routes[route_number] = {"Aircraft": aircraft_type,"Departure airport":airport1 ,"Arrival airport": airport2, "Depart" : departure_time, "Arrive" : arrival_time,
-        "Fuel Needed": fuel_needed,"Assignment":None,"revenue": float(ticket_price) * 0.7 * AIRCRAFT_MARKET[aircraft_type].seats, "Daily flights": daily_flights, "flights_today":0,
-        "Flight time": distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed
+            hours = arrival_time.hour
+            minute = arrival_time.minute
+            formatted = '{:02d}'.format(minute)
+            print(f"you will arrive at: {hours}:{formatted}")
+            fuel_needed = distance *(AIRCRAFT_MARKET[aircraft_type].fuelPerKM)
+            route_number = len(self.routes) + 1
+            revenue = float(ticket_price) * 0.7 * AIRCRAFT_MARKET[aircraft_type].seats
+            print("Revenue of: " + str(revenue))
+            self.routes[route_number] = {"Aircraft": aircraft_type,"Departure airport":airport1 ,"Arrival airport": airport2, "Depart" : departure_time, "Arrive" : arrival_time,
+            "Fuel Needed": fuel_needed,"Assignment":None,"revenue": float(ticket_price) * 0.7 * AIRCRAFT_MARKET[aircraft_type].seats, "Daily flights": daily_flights, "flights_today":0,
+            "Flight time": distance/AIRCRAFT_MARKET[aircraft_type].cruise_speed
+
 
 
         
          }
+            print("route created.")
+        else:
+             print("This aircraft doesn't have enough range")
     def modify(self,route_number, departure_time2):
                         aircraft_type = self.routes[route_number]["Aircraft"]
                         airport1 = self.routes[route_number]["Departure airport"]
