@@ -57,7 +57,7 @@ try:
         base_airport = game_data["base_airport"] if "base_airport" in game_data else None
         callsign = game_data["callsign"]
         Larper = Player(airline_name, updated_money, aircraft,
-                        fuel, routes, country_code, base_airport, callsign)
+                        fuel, routes, country_code, game_data["demand"],base_airport, callsign)
         diff = (datetime.now() - datetime.fromisoformat(game_data["last on"]))/timedelta(hours = 1)
         if diff >= 1:
             FUEL_PRICE = round(random.uniform(1.10, 3.30), 2)
@@ -117,11 +117,15 @@ Playing = True
 
 while Playing:
     for route in Larper.routes:
+
             # converts the times from the stored ISO format
             Larper.routes[route]["Depart"] = datetime.fromisoformat(Larper.routes[route]["Depart"]) if type(
                 Larper.routes[route]["Depart"]) == str else Larper.routes[route]["Depart"]
             Larper.routes[route]["Arrive"] = datetime.fromisoformat(Larper.routes[route]["Arrive"]) if type(
                 Larper.routes[route]["Arrive"]) == str else Larper.routes[route]["Arrive"]
+            ft = hours = Larper.routes[route]["Arrive"] - Larper.routes[route]["Depart"]
+            
+            ft = ft/timedelta(hours = 1)
 
             # Replace all the year, date, and day values with the current ones rather than 1/1/1900, which it will default to
             today = date.today()
@@ -132,7 +136,7 @@ while Playing:
             last_on = datetime.fromisoformat(game_data["last on"]).day
 
             if last_on != today.day:
-                print("set")
+                
                 Larper.routes[route]["flights_today"] = 0
             # Check if any departure time has passed
             if datetime.now() >= Larper.routes[route]["Depart"] and Larper.routes[route]["Fuel Needed"] <= game_data["fuel"] and Larper.routes[route]["flights_today"] < Larper.routes[route]["Daily flights"]:
@@ -170,7 +174,11 @@ while Playing:
                                 Larper.routes[route]["flights_today"] += 1
                                 updated_money += Larper.routes[route]["revenue"]
                                 game_data["fuel"] -= Larper.routes[route]["Fuel Needed"]
-                                print(updated_money)
+            else:
+                if not Larper.routes[route]["Fuel Needed"] <= game_data["fuel"] and Larper.routes[route]["flights_today"]:
+                    print("DELAY reason: Not enough fuel")
+                
+                                
 
       
             # Arrival check
@@ -182,10 +190,8 @@ while Playing:
                 if Larper.routes[route]["Assignment"]:
 
                     print("Deassign")
-                    ft = hours = Larper.routes[route]["Arrive"] - Larper.routes[route]["Depart"]
-            
-                    ft = ft/timedelta(hours = 1)
-                    print(ft)
+
+                   
                   
                     Larper.aircraft[Larper.routes[route]
                          ["Assignment"]].flight_hours += ft
@@ -209,7 +215,7 @@ while Playing:
                         year=today.year,
                         month=today.month,
                         day=today.day,)  
-                if Larper.routes[route]["Arrive"] <= Larper.routes[route]["Depart"]:
+                if abs((Larper.routes[route]["Arrive"] - Larper.routes[route]["Depart"])/timedelta(hours=1))!= ft:
             
                     Larper.routes[route]["Arrive"]= Larper.routes[route]["Arrive"].replace(
                         year=tomorrow.year,

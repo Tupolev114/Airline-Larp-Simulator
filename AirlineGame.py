@@ -67,7 +67,7 @@ AIRCRAFT_MARKET = {"A320-200": Aircraft("A320-200",3900,101000000,None,None,None
                    "B787-9":Aircraft("B787-9",10464,292000000,None,None,None,None,None,None,10,903,8.78,300,None,0,0)}
 
 class Player:
-    def __init__(self,name, money, aircraft,fuel,routes,country_code,base_airport=None,callsign = None):
+    def __init__(self,name, money, aircraft,fuel,routes,country_code,demand, base_airport=None,callsign = None):
         self.name = name
         self.money = money
         self.aircraft = aircraft
